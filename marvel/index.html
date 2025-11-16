@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Trivia Marvel & Stan Lee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(circle at top, rgba(248,113,113,0.25), transparent 55%),
+        radial-gradient(circle at bottom, rgba(59,130,246,0.25), transparent 55%),
+        #020617;
+      /* si está el archivo, se suma la imagen de fondo */
+      background-image:
+        radial-gradient(circle at top, rgba(248,113,113,0.25), transparent 55%),
+        radial-gradient(circle at bottom, rgba(59,130,246,0.25), transparent 55%),
+        url("fondo-marvel.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #f9fafb;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(3, 7, 18, 0.9);
+      border-radius: 22px;
+      padding: 24px 26px 26px;
+      box-shadow: 0 26px 60px rgba(0,0,0,0.85);
+      border: 1px solid rgba(148,163,184,0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    h1.main-title {
+      margin: 0 0 10px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      font-size: 1.8rem;
+      color: #f97316;
+      text-shadow: 0 0 12px rgba(248,113,113,0.9);
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 1rem;
+      color: #d1d5db;
+      margin-bottom: 20px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* PANTALLA INICIO */
+    #pantalla-inicio .mode-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 18px 0 10px;
+    }
+
+    .mode-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 14px 18px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    }
+
+    .mode-btn span.emoji {
+      font-size: 1.3rem;
+    }
+
+    .mode-btn.stan {
+      background: linear-gradient(90deg, #1d4ed8, #4f46e5);
+      color: #e5e7eb;
+    }
+
+    .mode-btn.marvel {
+      background: linear-gradient(90deg, #b91c1c, #f97316);
+      color: #fef2f2;
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 16px 32px rgba(0,0,0,0.5);
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* GEMAS */
+    .gem-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: #cbd5f5;
+    }
+
+    .gem-list {
+      display: flex;
+      gap: 6px;
+      margin-left: 6px;
+    }
+
+    .gem {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid #4b5563;
+      background: radial-gradient(circle at 30% 30%, #111827, #020617);
+      box-shadow: inset 0 0 4px rgba(0,0,0,0.7);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border 0.15s ease, background 0.15s ease;
+    }
+
+    .gem.active {
+      transform: scale(1.1);
+    }
+
+    .gem.active[data-gem="0"] { /* Poder - morado */
+      border-color: #a855f7;
+      background: radial-gradient(circle at 30% 30%, #e879f9, #6d28d9);
+      box-shadow: 0 0 10px rgba(192,132,252,0.9);
+    }
+
+    .gem.active[data-gem="1"] { /* Espacio - azul */
+      border-color: #60a5fa;
+      background: radial-gradient(circle at 30% 30%, #93c5fd, #1d4ed8);
+      box-shadow: 0 0 10px rgba(96,165,250,0.9);
+    }
+
+    .gem.active[data-gem="2"] { /* Realidad - rojo */
+      border-color: #f97373;
+      background: radial-gradient(circle at 30% 30%, #fecaca, #b91c1c);
+      box-shadow: 0 0 10px rgba(248,113,113,0.9);
+    }
+
+    .gem.active[data-gem="3"] { /* Tiempo - verde */
+      border-color: #4ade80;
+      background: radial-gradient(circle at 30% 30%, #bbf7d0, #15803d);
+      box-shadow: 0 0 10px rgba(74,222,128,0.9);
+    }
+
+    .gem.active[data-gem="4"] { /* Mente - amarillo */
+      border-color: #facc15;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #eab308);
+      box-shadow: 0 0 10px rgba(250,204,21,0.9);
+    }
+
+    /* PANTALLA JUEGO */
+    #pantalla-juego {
+      margin-top: 10px;
+    }
+
+    .top-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .badge-mode {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(148,163,184,0.6);
+    }
+
+    .badge-mode.stan {
+      border-color: #60a5fa;
+      color: #bfdbfe;
+    }
+
+    .badge-mode.marvel {
+      border-color: #fb923c;
+      color: #fed7aa;
+    }
+
+    .question-card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid rgba(75,85,99,0.8);
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(15,23,42,0.9);
+    }
+
+    .question-number {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .option-btn {
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: rgba(2,6,23,0.9);
+      color: #e5e7eb;
+      padding: 11px 16px;
+      font-size: 0.98rem;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition:
+        transform 0.08s ease,
+        box-shadow 0.1s ease,
+        background 0.12s ease,
+        border 0.1s ease,
+        opacity 0.1s ease;
+    }
+
+    .option-prefix {
+      font-weight: 700;
+      font-size: 0.9rem;
+      opacity: 0.9;
+      min-width: 22px;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+      background: #020817;
+    }
+
+    .option-btn.correct {
+      background: #166534;
+      border-color: #22c55e;
+      color: #ecfdf5;
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.7);
+    }
+
+    .option-btn.incorrect {
+      background: #7f1d1d;
+      border-color: #f97373;
+      color: #fee2e2;
+      box-shadow: 0 0 0 1px rgba(248,113,113,0.7);
+    }
+
+    .option-btn.disabled {
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-size: 0.95rem;
+    }
+
+    .feedback.correct {
+      color: #4ade80;
+    }
+
+    .feedback.incorrect {
+      color: #fca5a5;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 0.88rem;
+      color: #9ca3af;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.12s ease, transform 0.08s ease, opacity 0.1s ease;
+    }
+
+    .btn-next {
+      background: #f97316;
+      color: #111827;
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background: #fb923c;
+      transform: translateY(-1px);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.4;
+      cursor: default;
+      transform: none;
+    }
+
+    .btn-back {
+      background: transparent;
+      color: #e5e7eb;
+      border: 1px solid #4b5563;
+    }
+
+    .btn-back:hover {
+      background: rgba(15,23,42,0.9);
+      transform: translateY(-1px);
+    }
+
+    /* RESULTADO GRANDE DENTRO DEL CUADRO */
+    #pantalla-final {
+      margin-top: 16px;
+      background: #020617;
+      border-radius: 16px;
+      border: 1px solid rgba(75,85,99,0.85);
+      padding: 20px 18px;
+      box-shadow: 0 10px 26px rgba(15,23,42,0.95);
+      text-align: center;
+    }
+
+    .final-title {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .final-text {
+      font-size: 1.1rem;
+      color: #e5e7eb;
+      margin-bottom: 8px;
+    }
+
+    .final-extra {
+      font-size: 0.95rem;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    }
+
+    .final-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .final-buttons .btn {
+      font-size: 0.95rem;
+      padding: 9px 18px;
+    }
+
+    .final-buttons .btn-next {
+      background: #22c55e;
+      color: #022c22;
+    }
+
+    .final-buttons .btn-next:hover {
+      background: #4ade80;
+    }
+
+    .final-buttons .btn-back {
+      border-color: #e5e7eb;
+    }
+
+    @media (max-width: 480px) {
+      .app-container {
+        margin: 10px;
+        padding: 18px 14px 20px;
+      }
+
+      h1.main-title {
+        font-size: 1.5rem;
+      }
+
+      .question-text {
+        font-size: 1.02rem;
+      }
+
+      .final-title {
+        font-size: 1.4rem;
+      }
+
+      .final-text {
+        font-size: 1rem;
+      }
+
+      .final-extra {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <h1 class="main-title">Trivia Marvel & Stan Lee</h1>
+  <p class="subtitle">Elegí tu camino, héroe. Respondé las 5 preguntas y reuní las gemas del infinito.</p>
+
+  <!-- PANTALLA DE INICIO -->
+  <div id="pantalla-inicio">
+    <div class="mode-buttons">
+      <button class="mode-btn stan" data-mode="stan">
+        <span class="emoji">📜</span>
+        <span>Legado de Stan Lee</span>
+      </button>
+      <button class="mode-btn marvel" data-mode="marvel">
+        <span class="emoji">🦸‍♂️</span>
+        <span>Historia del Universo Marvel</span>
+      </button>
+    </div>
+    <p class="hint">
+      Cada respuesta correcta te da una gema. Si conseguís las 5, ganás un cómic autografiado y una foto épica con él (imaginaria, pero igual suma 😎).
+    </p>
+  </div>
+
+  <!-- PANTALLA DE JUEGO -->
+  <div id="pantalla-juego" class="hidden">
+    <div class="gem-container">
+      <span>Gemas:</span>
+      <div class="gem-list">
+        <div class="gem" data-gem="0"></div>
+        <div class="gem" data-gem="1"></div>
+        <div class="gem" data-gem="2"></div>
+        <div class="gem" data-gem="3"></div>
+        <div class="gem" data-gem="4"></div>
+      </div>
+    </div>
+
+    <div class="top-info">
+      <span id="label-modo" class="badge-mode">Modo</span>
+      <span id="texto-progreso">Pregunta 1 de 5</span>
+    </div>
+
+    <div class="question-card">
+      <div id="question-number" class="question-number"></div>
+      <div id="question-text" class="question-text"></div>
+    </div>
+
+    <div class="options">
+      <button class="option-btn" data-index="0">
+        <span class="option-prefix">A)</span>
+        <span class="option-text"></span>
+      </button>
+      <button class="option-btn" data-index="1">
+        <span class="option-prefix">B)</span>
+        <span class="option-text"></span>
+      </button>
+      <button class="option-btn" data-index="2">
+        <span class="option-prefix">C)</span>
+        <span class="option-text"></span>
+      </button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="controls">
+      <button id="btn-volver-inicio" class="btn btn-back">⬅ Volver al inicio</button>
+      <button id="btn-siguiente" class="btn btn-next" disabled>Siguiente ▶</button>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="pantalla-final" class="hidden">
+      <div class="final-title" id="final-title"></div>
+      <div class="final-text" id="final-text"></div>
+      <div class="final-extra" id="final-extra"></div>
+      <div class="final-buttons">
+        <button id="btn-reintentar" class="btn btn-next">🔁 Reintentar</button>
+        <button id="btn-volver-menu-final" class="btn btn-back">🏠 Volver al menú</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIOS -->
+  <audio id="sound-correct">
+    <source src="correct.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="sound-incorrect">
+    <source src="incorrect.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<script>
+  const quizzes = {
+    stan: {
+      name: "Legado de Stan Lee",
+      type: "stan",
+      questions: [
+        {
+          question: "¿Cuál es el verdadero nombre de Stan Lee?",
+          options: [
+            "Stanley Martin Lieber",
+            "James Howlett",
+            "Peter Benjamin Parker"
+          ],
+          correctIndex: 0
+        },
+        {
+          question: "¿Qué personaje fue el primero que escribió Stan Lee?",
+          options: [
+            "The Destroyer",
+            "Spider-Man",
+            "Capitán América"
+          ],
+          correctIndex: 0
+        },
+        {
+          question: "¿Qué personaje Stan Lee dijo que era su favorito?",
+          options: [
+            "Spider-Man",
+            "Iron Man",
+            "Hulk"
+          ],
+          correctIndex: 0
+        },
+        {
+          question: "¿Qué personaje Stan Lee ayudó a crear casi 'por accidente' mientras probaba tinta negra?",
+          options: [
+            "Black Panther",
+            "Black Widow",
+            "Daredevil"
+          ],
+          correctIndex: 1
+        },
+        {
+          question: "¿En qué cameo Stan Lee aparece sin decir una sola palabra?",
+          options: [
+            "The Amazing Spider-Man (2012)",
+            "Guardianes de la Galaxia",
+            "Thor: Ragnarok"
+          ],
+          correctIndex: 0
+        }
+      ],
+      correctMessages: [
+        "¡Excelsior! Stan Lee te guiña el ojo.",
+        "Excelente, héroe: el universo te aplaude.",
+        "Tu mente es más afilada que el escudo del Capi.",
+        "Genialidad nivel Tony Stark.",
+        "Así se hace, verdadero creyente."
+      ],
+      incorrectMessages: [
+        "Parece que Thanos chasqueó tus neuronas…",
+        "Esa no era la respuesta que esperaba el mismísimo Stan.",
+        "Algo falló en esta viñeta. Probá de nuevo.",
+        "Ni Nick Fury aprobaría eso.",
+        "Uy… esa no la vio venir ni Spidey."
+      ]
+    },
+
+    marvel: {
+      name: "Historia del Universo Marvel",
+      type: "marvel",
+      questions: [
+        {
+          question: "¿En qué película del MCU aparece por primera vez Iron Man?",
+          options: [
+            "Iron Man (2008)",
+            "The Avengers (2012)",
+            "Capitán América: El primer vengador"
+          ],
+          correctIndex: 0
+        },
+        {
+          question: "¿Cuál es el nombre del martillo original de Thor en el MCU?",
+          options: [
+            "Stormbreaker",
+            "Gungnir",
+            "Mjolnir"
+          ],
+          correctIndex: 2
+        },
+        {
+          question: "¿En qué película se reúnen por primera vez los seis Vengadores originales?",
+          options: [
+            "Avengers: Endgame",
+            "The Avengers (2012)",
+            "Avengers: Era de Ultrón"
+          ],
+          correctIndex: 1
+        },
+        {
+          question: "¿En qué película del MCU aparece por primera vez Spider-Man?",
+          options: [
+            "Spider-Man: Homecoming",
+            "Capitán América: Civil War",
+            "Avengers: Infinity War"
+          ],
+          correctIndex: 1
+        },
+        {
+          question: "¿Qué comida aparecen comiendo los Vengadores tras la batalla de Nueva York (escena post-créditos)?",
+          options: [
+            "Pizza",
+            "Shawarma",
+            "Tacos"
+          ],
+          correctIndex: 1
+        }
+      ],
+      correctMessages: [
+        "Excelente, Avenger: el universo te aplaude.",
+        "Genial, héroe. Doctor Strange aprueba esta línea temporal.",
+        "Tu puntería es digna de Hawkeye.",
+        "¡Boom! Ni Stark lo habría explicado mejor.",
+        "Los Guardianes de la Galaxia te dan like."
+      ],
+      incorrectMessages: [
+        "Parece que Thanos chasqueó tus neuronas…",
+        "Esa no era la respuesta que buscaba Doctor Strange.",
+        "Algo se bugueó en tu multiverso.",
+        "Ni Nick Fury te llamaría para esta misión.",
+        "Uy… esa no la vio venir ni el sentido arácnido."
+      ]
+    }
+  };
+
+  let currentQuiz = null;
+  let currentQuestionIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  const pantallaInicio = document.getElementById("pantalla-inicio");
+  const pantallaJuego = document.getElementById("pantalla-juego");
+  const pantallaFinal = document.getElementById("pantalla-final");
+
+  const modeButtons = document.querySelectorAll(".mode-btn");
+  const labelModo = document.getElementById("label-modo");
+  const textoProgreso = document.getElementById("texto-progreso");
+
+  const questionNumberEl = document.getElementById("question-number");
+  const questionTextEl = document.getElementById("question-text");
+  const optionButtons = document.querySelectorAll(".option-btn");
+  const feedbackEl = document.getElementById("feedback");
+  const btnSiguiente = document.getElementById("btn-siguiente");
+  const btnVolverInicio = document.getElementById("btn-volver-inicio");
+
+  const gemElements = document.querySelectorAll(".gem");
+
+  const finalTitleEl = document.getElementById("final-title");
+  const finalTextEl = document.getElementById("final-text");
+  const finalExtraEl = document.getElementById("final-extra");
+  const btnReintentar = document.getElementById("btn-reintentar");
+  const btnVolverMenuFinal = document.getElementById("btn-volver-menu-final");
+
+  const soundCorrect = document.getElementById("sound-correct");
+  const soundIncorrect = document.getElementById("sound-incorrect");
+
+  function mostrarPantallaInicio() {
+    pantallaInicio.classList.remove("hidden");
+    pantallaJuego.classList.add("hidden");
+  }
+
+  function iniciarQuiz(modo) {
+    currentQuiz = quizzes[modo];
+    currentQuestionIndex = 0;
+    score = 0;
+    answered = false;
+
+    pantallaInicio.classList.add("hidden");
+    pantallaJuego.classList.remove("hidden");
+    pantallaFinal.classList.add("hidden");
+
+    labelModo.textContent = currentQuiz.name;
+    labelModo.classList.remove("stan", "marvel");
+    if (currentQuiz.type === "stan") {
+      labelModo.classList.add("stan");
+    } else {
+      labelModo.classList.add("marvel");
+    }
+
+    actualizarGemas();
+    cargarPregunta();
+  }
+
+  function actualizarGemas() {
+    gemElements.forEach((gem, index) => {
+      if (index < score) {
+        gem.classList.add("active");
+      } else {
+        gem.classList.remove("active");
+      }
+    });
+  }
+
+  function cargarPregunta() {
+    const total = currentQuiz.questions.length;
+    const q = currentQuiz.questions[currentQuestionIndex];
+
+    textoProgreso.textContent = `Pregunta ${currentQuestionIndex + 1} de ${total}`;
+    questionNumberEl.textContent = `Pregunta ${currentQuestionIndex + 1}`;
+    questionTextEl.textContent = q.question;
+
+    optionButtons.forEach((btn, index) => {
+      const textSpan = btn.querySelector(".option-text");
+      textSpan.textContent = q.options[index];
+      btn.classList.remove("correct", "incorrect", "disabled");
+      btn.disabled = false;
+    });
+
+    feedbackEl.textContent = "";
+    feedbackEl.classList.remove("correct", "incorrect");
+    btnSiguiente.disabled = true;
+    btnSiguiente.textContent = (currentQuestionIndex === total - 1)
+      ? "Ver resultado ▶"
+      : "Siguiente ▶";
+
+    pantallaFinal.classList.add("hidden");
+    answered = false;
+  }
+
+  function manejarRespuesta(selectedIndex) {
+    if (answered) return;
+    answered = true;
+
+    const q = currentQuiz.questions[currentQuestionIndex];
+    const esCorrecta = selectedIndex === q.correctIndex;
+
+    optionButtons.forEach((btn, index) => {
+      btn.classList.add("disabled");
+      if (index === q.correctIndex) {
+        btn.classList.add("correct");
+      }
+      if (index === selectedIndex && !esCorrecta) {
+        btn.classList.add("incorrect");
+      }
+    });
+
+    if (esCorrecta) {
+      score++;
+      actualizarGemas();
+      const msg = obtenerMensajeRandom(currentQuiz.correctMessages);
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.remove("incorrect");
+      feedbackEl.classList.add("correct");
+      if (soundCorrect) {
+        soundCorrect.currentTime = 0;
+        soundCorrect.play().catch(() => {});
+      }
+    } else {
+      const msg = obtenerMensajeRandom(currentQuiz.incorrectMessages);
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.remove("correct");
+      feedbackEl.classList.add("incorrect");
+      if (soundIncorrect) {
+        soundIncorrect.currentTime = 0;
+        soundIncorrect.play().catch(() => {});
+      }
+    }
+
+    btnSiguiente.disabled = false;
+  }
+
+  function obtenerMensajeRandom(array) {
+    const index = Math.floor(Math.random() * array.length);
+    return array[index];
+  }
+
+  function siguientePaso() {
+    const total = currentQuiz.questions.length;
+    if (currentQuestionIndex === total - 1) {
+      mostrarPantallaFinal();
+    } else {
+      currentQuestionIndex++;
+      answered = false;
+      cargarPregunta();
+    }
+  }
+
+  function mostrarPantallaFinal() {
+    pantallaFinal.classList.remove("hidden");
+
+    if (score === currentQuiz.questions.length) {
+      finalTitleEl.textContent = "¡Reuniste las 5 gemas del infinito!";
+      finalTextEl.textContent =
+        "¡Felicidades, héroe! Respondiste correctamente todas las preguntas.";
+      finalExtraEl.textContent =
+        "Como recompensa, obtenés un cómic autografiado por Stan Lee y una foto exclusiva con él (en tu imaginación, pero igual el universo te aplaude).";
+    } else {
+      finalTitleEl.textContent = "Thanos tiene las gemas que te faltan…";
+      finalTextEl.textContent =
+        `Conseguiste ${score} de ${currentQuiz.questions.length} gemas.`;
+      finalExtraEl.textContent =
+        "Intentá de nuevo: recuperá las gemas que están en manos de Thanos y probá cambiar el destino de esta línea temporal.";
+    }
+  }
+
+  function reintentarQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    answered = false;
+    actualizarGemas();
+    cargarPregunta();
+  }
+
+  modeButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const modo = btn.getAttribute("data-mode");
+      iniciarQuiz(modo);
+    });
+  });
+
+  optionButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const index = Number(btn.getAttribute("data-index"));
+      manejarRespuesta(index);
+    });
+  });
+
+  btnSiguiente.addEventListener("click", () => {
+    siguientePaso();
+  });
+
+  btnVolverInicio.addEventListener("click", () => {
+    mostrarPantallaInicio();
+  });
+
+  btnReintentar.addEventListener("click", () => {
+    reintentarQuiz();
+  });
+
+  btnVolverMenuFinal.addEventListener("click", () => {
+    mostrarPantallaInicio();
+  });
+
+  mostrarPantallaInicio();
+</script>
+echo "# avengers" >> README.md 
+git init 
+git add README.md 
+git commit -m "primer commit" 
+git branch -M main 
+git remote add origin https://github.com/bilbaonacho1-gif/avengers.git
+ git push -u origin main
+</body>
+</html>
+
+</body>
+</html>
