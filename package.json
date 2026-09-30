@@ -1,0 +1,23 @@
+{
+  "name": "rec-la-ultima-cinta",
+  "private": true,
+  "version": "0.1.0",
+  "description": "REC — LA ÚLTIMA CINTA. Prototipo web de terror en primera persona controlado con giroscopio.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:https": "vite --host --mode https",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.186.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.3.1"
+  }
+}
