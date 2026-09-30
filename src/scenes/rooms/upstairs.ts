@@ -42,13 +42,13 @@ export function buildEntrance(c: RoomContext): void {
   camGroup.add(note);
   c.refs.cameraLed = new THREE.Mesh(); // marcador; el LED se controla vía material
   c.refs.cameraLed.userData.material = cam.led;
-  c.hotspot('camera', camGroup);
+  c.pickup('camera', camGroup);
   c.refs.cameraItem = camGroup;
 
   c.static(P.coatRack(m), -1.6, 0, 1.0, 0, 'coat_rack');
   c.static(P.rug(m, 1.2, 2.4), 0, 0, -0.6);
   const frame = P.picture(m, 0.45, 0.35, lam(toTexture(notePaper(3, 6), { repeat: false })));
-  c.static(frame.group, -1.95, 1.6, -2.2, Math.PI / 2);
+  c.static(frame.group, -1.91, 1.6, -2.2, Math.PI / 2);
 
   const bulb = glowMaterial(0xffc98a, 3);
   const lamp = P.ceilingLamp(m, bulb, 0.3, false);
@@ -101,7 +101,7 @@ export function buildHallway(c: RoomContext): void {
   const photoNormal = lam(toTexture(familyPhoto('normal'), { repeat: false }));
   const photoFigure = lam(toTexture(familyPhoto('figure'), { repeat: false }));
   const photo = P.picture(m, 0.5, 0.375, photoNormal);
-  c.dynamic(photo.group, 0.72, 1.55, -5.0, -Math.PI / 2);
+  c.dynamic(photo.group, 0.655, 1.55, -5.0, -Math.PI / 2);
   photo.image.userData.normal = photoNormal;
   photo.image.userData.figure = photoFigure;
   c.refs.photoHall = photo.image;
@@ -109,19 +109,19 @@ export function buildHallway(c: RoomContext): void {
 
   // reloj de péndulo (se detiene tras el primer avistamiento)
   const clock = P.wallClock(m, lam(toTexture(clockFace(), { repeat: false })));
-  c.dynamic(clock.group, -0.68, 1.55, -9.8, Math.PI / 2);
+  c.dynamic(clock.group, -0.61, 1.55, -9.8, Math.PI / 2);
   c.refs.clockPendulum = clock.pendulum;
   c.refs.clock = clock.group;
 
   const landscape = P.picture(m, 0.6, 0.4, lam(toTexture(notePaper(9, 0), { repeat: false })));
-  c.static(landscape.group, 0.72, 1.6, -11.0, -Math.PI / 2);
+  c.static(landscape.group, 0.655, 1.6, -11.0, -Math.PI / 2);
   c.static(P.phoneTable(m), 0.5, 0, -13.9, -Math.PI / 2, 'phone_table');
 
   // interruptor de luz
   const sw = new THREE.Group();
   sw.add(boxMesh(0.08, 0.12, 0.015, m.enamel, 0, 0, 0));
   sw.add(boxMesh(0.02, 0.04, 0.02, m.plastic, 0, 0, 0.012));
-  c.dynamic(sw, 0.74, 1.25, -3.45, -Math.PI / 2);
+  c.dynamic(sw, 0.67, 1.25, -3.45, -Math.PI / 2);
   c.hotspot('switchHall', sw);
 
   const bulb = glowMaterial(0xffc98a, 3);
@@ -129,7 +129,7 @@ export function buildHallway(c: RoomContext): void {
   c.fixture(makeFixture('hallLamp', 'hallway', new THREE.Vector3(0, H - 0.4, -7.0), 0xffb070, 10, 7, 'soft', [bulb]));
   const sconceGlow = glowMaterial(0xffb880, 2.2);
   const sconce = P.wallSconce(m, sconceGlow);
-  c.static(sconce, 0.72, 1.95, -13.6, -Math.PI / 2);
+  c.static(sconce, 0.665, 1.95, -13.6, -Math.PI / 2);
   c.fixture(makeFixture('hallSconce', 'hallway', new THREE.Vector3(0.55, 2.0, -13.6), 0xff9a60, 5, 5, 'broken', [sconceGlow]));
 
   // hotspots para caminar a lo largo del pasillo
@@ -176,13 +176,13 @@ export function buildLiving(c: RoomContext): void {
     c.static(ph.group, -6.5, 1.3, z, Math.PI / 2 - 0.2 * (seed - 5.5));
   }
   const portrait = P.picture(m, 0.7, 0.52, lam(toTexture(familyPhoto('normal'), { repeat: false })));
-  c.dynamic(portrait.group, -6.92, 1.95, -6.0, Math.PI / 2);
+  c.dynamic(portrait.group, -6.67, 2.0, -6.0, Math.PI / 2);
   c.hotspot('photoLiving', portrait.group);
 
   // cinta 01
   const tape = buildCassette(toTexture(tapeLabel('TAPE 01', 11), { repeat: false }));
   c.dynamic(tape, -4.05, 0.455, -6.5, 0.4);
-  c.hotspot('tape01', tape);
+  c.pickup('tape01', tape);
 
   const shade = glowMaterial(0xffb070, 1.6);
   const lamp = P.floorLamp(m, shade);
@@ -225,11 +225,11 @@ export function buildKitchen(c: RoomContext): void {
 
   const tape = buildCassette(toTexture(tapeLabel('TAPE 02', 12), { repeat: false }));
   c.dynamic(tape, 4.15, 0.8, -8.15, -0.7);
-  c.hotspot('tape02', tape);
+  c.pickup('tape02', tape);
 
   const battery = buildBatteryPack();
   c.dynamic(battery, 2.2, 0.9, -10.55, 0.3);
-  c.hotspot('battery1', battery);
+  c.pickup('battery1', battery);
 
   const bulb = glowMaterial(0xffd0a0, 3.5);
   const hanging = P.ceilingLamp(m, bulb, 0.65, false);
@@ -261,18 +261,18 @@ export function buildBedroom(c: RoomContext): void {
   c.static(P.rug(m, 1.4, 1.0), -3.6, 0, -13.2);
 
   const drawing = planeMesh(0.5, 0.375, lam(toTexture(childDrawing(), { repeat: false })), 0, 0, 0);
-  c.dynamic(drawing, -3.2, 1.35, -10.04, Math.PI);
+  c.dynamic(drawing, -3.2, 1.35, -10.085, Math.PI);
   c.hotspot('drawing', drawing);
 
   const tape = buildCassette(toTexture(tapeLabel('TAPE 03', 13), { repeat: false }));
   c.dynamic(tape, -3.9, 0.565, -15.45, 0.9);
-  c.hotspot('tape03', tape);
+  c.pickup('tape03', tape);
 
   // gancho con la llave del sótano
-  c.static(boxMesh(0.12, 0.04, 0.03, m.wood, 0, 0, 0), -0.8, 1.55, -11.5, Math.PI / 2);
+  c.static(boxMesh(0.12, 0.04, 0.03, m.wood, 0, 0, 0), -0.835, 1.55, -11.5, Math.PI / 2);
   const key = buildKey();
-  c.dynamic(key, -0.8, 1.52, -11.5, Math.PI / 2);
-  c.hotspot('key', key);
+  c.dynamic(key, -0.86, 1.52, -11.5, Math.PI / 2);
+  c.pickup('key', key, 0.2, -0.03);
 
   const lampGlow = glowMaterial(0xffb080, 1.4);
   const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.14, 10, 1, true), lampGlow);

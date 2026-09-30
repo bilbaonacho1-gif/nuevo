@@ -66,17 +66,19 @@ export class Game {
   clockLoop: LoopHandle | null = null;
   settings: Settings = { volume: 0.9, sensitivity: 1 };
   gyroActive = false;
-  private clock = new THREE.Clock();
+  private lastFrame = performance.now();
   private started = false;
   private debugEl: HTMLDivElement | null = null;
   private perf = { frames: 0, time: 0, fps: 60 };
   private maxScale = isMobile ? 0.8 : 1;
+  private lastPauseToggle = 0;
 
   constructor(private container: HTMLElement) {
     this.loadSettings();
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     this.renderer.toneMapping = THREE.NoToneMapping;
+    this.renderer.info.autoReset = false;
     this.renderer.domElement.className = 'game';
     container.append(this.renderer.domElement);
     this.post = new PostFX(this.renderer);
@@ -210,7 +212,7 @@ export class Game {
     this.camcorder.fade = 1;
     this.camcorder.fadeTarget = 0;
     this.camcorder.fadeSpeed = 0.35;
-    this.clock.getDelta();
+    this.lastFrame = performance.now();
 
     // lazos de sonido fijos: reloj de pared y zumbidos eléctricos
     const clockPos = this.house.refs.clock?.getWorldPosition(new THREE.Vector3());
@@ -257,8 +259,11 @@ export class Game {
       this.docs.close();
       return;
     }
+    // Esc libera el mouse y además llega como tecla: evitar abrir y cerrar la pausa en el mismo instante
+    if (force === undefined && performance.now() - this.lastPauseToggle < 400) return;
     const next = force ?? !this.state.paused;
     if (next === this.state.paused) return;
+    this.lastPauseToggle = performance.now();
     this.state.paused = next;
     this.bus.emit('pause', { paused: next });
     if (next) {
@@ -268,7 +273,7 @@ export class Game {
     } else {
       this.menu.hide();
       void this.audio.resume();
-      this.clock.getDelta();
+      this.lastFrame = performance.now();
       this.input.requestLock();
     }
   }
@@ -309,7 +314,9 @@ export class Game {
   }
 
   private frame(): void {
-    const rawDt = this.clock.getDelta();
+    const now = performance.now();
+    const rawDt = (now - this.lastFrame) / 1000;
+    this.lastFrame = now;
     const dt = Math.min(rawDt, 0.1);
     const s = this.state;
 
@@ -338,6 +345,7 @@ export class Game {
     const time = this.started ? s.time : performance.now() / 1000;
     if (this.house) this.house.update(dt, time, this.vhs?.lightFocus ?? this.cam.base);
     if (!this.started) this.post.params.blackout = 1;
+    this.renderer.info.reset();
     this.post.render(this.renderer, this.scene, this.vhs?.activeCamera ?? this.cam.camera, time);
     this.measure(rawDt);
   }
@@ -370,7 +378,7 @@ export class Game {
         `MONSTER ${m.mode}/${m.state}  present ${m.present}  observed ${m.observed}`,
         `angle ${m.angle.toFixed(0)}°  dist ${m.distance.toFixed(1)}  unobs ${m.unobserved.toFixed(1)}`,
         `GYRO ${this.gyroActive ? 'ACTIVE' : 'FALLBACK'}  input ${this.input.mode}`,
-        `tension ${this.events.tension.toFixed(2)}  calls ${this.renderer.info.render.calls}`,
+        `tension ${this.events.tension.toFixed(2)}  calls ${this.renderer.info.render.calls}  tris ${this.renderer.info.render.triangles}`,
       ].join('\n');
     }
   }

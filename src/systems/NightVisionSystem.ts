@@ -62,7 +62,7 @@ export class NightVisionSystem {
     this.ir.position.copy(cam.position);
     const dir = cam.getWorldDirection(tmp);
     this.ir.target.position.copy(cam.position).addScaledVector(dir, 4);
-    this.ir.intensity = (g.vhs.playing ? tapeNV : this.mix) * 26;
+    this.ir.intensity = (g.vhs.playing ? tapeNV : this.mix) * 17;
   }
 }
 

@@ -178,6 +178,9 @@ export class HUD {
   /** Pregunta con botones grandes (p. ej. al encontrar una cinta). */
   prompt(text: string, options: { label: string; fn: () => void }[]): void {
     this.closePrompt();
+    this.setHint(null);
+    this.msgTimer = 0;
+    this.msg.classList.remove('on');
     const box = this.promptEl;
     box.innerHTML = '';
     const t = h('div', 'prompt-text');

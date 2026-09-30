@@ -148,12 +148,14 @@ export const TAPES: Record<TapeId, TapeDef> = {
       {
         dur: 2.4,
         nv: true,
+        exposure: 0.55,
         enter: (c) => c.monster(v(0.05, 0, -8.5), v(0, 0, -6.8), 'reach'),
         update: (c, k, t) => c.shoot(v(0, 1.5, -6.8), lerpV(v(0, 1.25, -16), v(-1.8, 1.3, -5.6), smoothstep(0, 0.4, k)), 48, 2, t),
       },
       {
         dur: 3.2,
         nv: true,
+        exposure: 0.4,
         update: (c, k, t) => {
           c.shoot(v(0, 1.5, -6.8), lerpV(v(-1.8, 1.3, -5.6), v(0.05, 1.7, -8.5), smoothstep(0, 0.25, k)), 50, 2.4, t);
           c.fx.glitch = k * 0.9;

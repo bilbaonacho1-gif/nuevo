@@ -71,14 +71,14 @@ export function buildBasement(c: RoomContext): void {
   c.dynamic(tvChair, 1.65, FY, -25.25, 2.51);
   const tape4 = buildCassette(toTexture(tapeLabel('TAPE 04', 14), { repeat: false }));
   c.dynamic(tape4, 1.65, FY + 0.475, -25.25, 1.2);
-  c.hotspot('tape04', tape4);
+  c.pickup('tape04', tape4);
 
   // banco de trabajo con la segunda batería
   c.static(P.table(m, 1.4, 0.6, 0.9), 3.1, FY, -22.4, Math.PI / 2, 'workbench');
   c.static(boxMesh(0.3, 0.12, 0.2, m.metal, 0, 0, 0), 3.15, FY + 0.96, -22.9, 0.3);
   const battery = buildBatteryPack();
   c.dynamic(battery, 3.05, FY + 0.9, -22.1, 1.1);
-  c.hotspot('battery2', battery);
+  c.pickup('battery2', battery);
 
   c.static(P.boiler(m), 2.75, FY, -21.25, 0, 'boiler');
   c.static(P.cardboardBox(m, 0.6, 0.5, 0.5), -2.5, FY, -26.4, 0.4);
@@ -124,7 +124,7 @@ export function buildFinalRoom(c: RoomContext): void {
   c.refs.finalChair = chair;
   const tape = buildCassette(toTexture(tapeLabel('LA ÚLTIMA', 15), { repeat: false }));
   c.dynamic(tape, -2.0, FY + 0.475, -29.15, 0.2);
-  c.hotspot('tape05', tape);
+  c.pickup('tape05', tape);
   c.static(P.tripod(m), -2.95, FY, -29.75, 0.4, 'tripod');
 
   const bulb = glowMaterial(0xffc890, 2.5);

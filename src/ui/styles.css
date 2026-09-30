@@ -512,13 +512,13 @@ canvas.game {
 }
 .btn-zt {
   right: calc(22px + var(--safe-r));
-  bottom: calc(170px + var(--safe-b));
+  top: calc(50% - 64px);
   min-width: 56px;
   min-height: 56px;
 }
 .btn-zw {
   right: calc(22px + var(--safe-r));
-  bottom: calc(100px + var(--safe-b));
+  top: calc(50% + 8px);
   min-width: 56px;
   min-height: 56px;
 }
@@ -559,8 +559,8 @@ canvas.game {
   .vf .bottom-right {
     bottom: 92px;
   }
-  .vf .top-right {
-    right: 88px;
+  .message {
+    bottom: calc(40% + var(--safe-b));
   }
 }
 

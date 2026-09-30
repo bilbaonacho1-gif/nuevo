@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Door, DoorOptions } from '../../entities/Door';
-import { StaticBatch } from '../builders';
+import { StaticBatch, hitBox } from '../builders';
 import { LampFixture } from '../lighting';
 import { Materials } from '../materials';
 
@@ -61,6 +61,13 @@ export class RoomContext {
   hotspot(id: string, obj: THREE.Object3D): THREE.Object3D {
     this.hotspots[id] = obj;
     return obj;
+  }
+
+  /** Objetos chicos (cintas, baterías, llave): zona de toque invisible más generosa. */
+  pickup(id: string, obj: THREE.Object3D, size = 0.34, lift = 0.08): THREE.Object3D {
+    const hit = hitBox(size, size * 0.7, size, 0, lift, 0);
+    obj.add(hit);
+    return this.hotspot(id, obj);
   }
 
   fixture(f: LampFixture): LampFixture {

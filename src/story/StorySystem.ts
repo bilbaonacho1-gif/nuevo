@@ -662,10 +662,16 @@ export class StorySystem {
   private async onBatteryDepleted(): Promise<void> {
     const g = this.g;
     if (g.state.is(GameStateId.VHS, GameStateId.ENDING, GameStateId.GAME_OVER)) return;
+    const wasFree = g.state.isFree;
     g.camcorder.powerOff('battery');
     g.camcorder.forcedBlack = 1;
+    if (wasFree) g.state.set(GameStateId.EVENT);
     await g.scheduler.wait(3.5);
     g.camcorder.forcedBlack = 0;
+    if (wasFree && g.state.is(GameStateId.EVENT)) {
+      g.state.set(GameStateId.EXPLORATION);
+      g.state.syncViewState();
+    }
     g.hud.message(g.state.inventory.batteries > 0 ? (this.touch ? 'Sin batería. BAT + para cambiarla.' : 'Sin batería. [B] para cambiarla.') : 'Sin batería.', 4);
   }
 
@@ -694,6 +700,16 @@ export class StorySystem {
   update(dt: number): void {
     const g = this.g;
     if (this.liveTV) this.liveTV.uniforms.uTime.value = g.state.time;
+    // EVENTO 3: la fotografía del pasillo cambia, pero sólo a través de la cámara
+    const photo = g.house.refs.photoHall as THREE.Mesh | undefined;
+    if (photo) {
+      const figure = g.state.has('firstSighting') && (g.state.cameraOn || g.state.is(GameStateId.VHS));
+      const mat = (figure ? photo.userData.figure : photo.userData.normal) as THREE.Material;
+      if (photo.material !== mat) photo.material = mat;
+    }
+    // LED de standby de la cámara abandonada: parpadea hasta que la agarrás
+    const led = g.house.refs.cameraLed?.userData.material as THREE.MeshBasicMaterial | undefined;
+    if (led && !g.state.inventory.camera) led.color.setRGB(Math.sin(g.state.time * 3.4) > 0.2 ? 3 : 0.05, 0.1, 0.05);
     if (g.state.is(GameStateId.CHASE) && g.monster.hunting) {
       this.heartbeatTimer -= dt;
       if (this.heartbeatTimer <= 0) {
