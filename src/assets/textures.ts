@@ -260,12 +260,12 @@ function door(seed: number): Canvas2D {
   panel(28, 260, 86, 220);
   panel(142, 260, 86, 220);
   // pintura saltada dejando ver madera
-  for (let i = 0; i < 30; i++) {
-    ctx.fillStyle = withAlpha('#3e2a1a', 0.8);
+  for (let i = 0; i < 14; i++) {
+    ctx.fillStyle = withAlpha('#4a3a2a', 0.45);
     const x = rnd() * w;
     const y = rnd() * h;
     ctx.beginPath();
-    ctx.ellipse(x, y, 2 + rnd() * 10, 1 + rnd() * 5, rnd() * 3, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 1.5 + rnd() * 5, 1 + rnd() * 3, rnd() * 3, 0, Math.PI * 2);
     ctx.fill();
   }
   blotches(c, 10, '#20180e', 10, 60, 0.35);
