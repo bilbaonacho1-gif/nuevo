@@ -35,6 +35,7 @@ export class InputManager {
   private cb: InputCallbacks;
   private ignoreNextClick = false;
   private intentionalUnlock = false;
+  private skipMoves = 0;
 
   constructor(
     private el: HTMLElement,
@@ -103,6 +104,11 @@ export class InputManager {
   private onMove = (e: PointerEvent): void => {
     if (!this.enabled) return;
     if (this.locked) {
+      if (this.skipMoves > 0) {
+        this.skipMoves--;
+        return;
+      }
+      if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;
       const k = 0.0022 * this.sensitivity;
       this.lookX -= e.movementX * k;
       this.lookY -= e.movementY * k;
@@ -198,7 +204,11 @@ export class InputManager {
   };
 
   private onLockChange = (): void => {
-    if (this.locked) return;
+    // Chrome a veces manda un salto enorme justo al capturar el mouse: se descartan los primeros eventos
+    if (this.locked) {
+      this.skipMoves = 2;
+      return;
+    }
     if (this.intentionalUnlock) {
       this.intentionalUnlock = false;
       return;
