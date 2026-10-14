@@ -87,7 +87,11 @@ export class Director {
 
       this.once('opening', g.time > 1.5, () => store.message('Casa Carvajal. 14 de octubre de 1998. El inspector Salgado nunca volvió.'));
       this.once('recHint', g.time > 8 && !cam.on && cam.recSeconds === 0, () =>
-        store.message(store.get().touch ? 'Tocá REC para encender la cámara. Arrastrá el círculo de la izquierda para caminar.' : '[C] cámara · WASD caminar · mouse mirar · [E] interactuar'),
+        store.message(
+          store.get().touch
+            ? `Tocá REC para encender la cámara. Círculo de la izquierda: caminar.${store.get().gyro === 'active' ? '' : ' Arrastrá la pantalla para mirar.'}`
+            : '[C] cámara · WASD caminar · mouse mirar · [E] interactuar',
+        ),
       );
 
       // primera aparición: al fondo del pasillo, simplemente está ahí
