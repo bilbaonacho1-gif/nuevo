@@ -129,7 +129,8 @@ export class Engine {
   private async loadModels(): Promise<void> {
     const kit = new ModelKit();
     const base = import.meta.env.BASE_URL;
-    const results = await Promise.allSettled([kit.load(`${base}models/desayuno.glb`, 0.085), kit.load(`${base}models/almacen.glb`)]);
+    const urls = (name: string) => [`${base}models/${name}.glb`, `${base}models/${name}.gltf.json`];
+    const results = await Promise.allSettled([kit.loadFirst(urls('desayuno'), 0.085), kit.loadFirst(urls('almacen'))]);
     for (const r of results) if (r.status === 'rejected') console.warn('Modelo no disponible:', r.reason);
     this.house.furnish(kit);
     try {

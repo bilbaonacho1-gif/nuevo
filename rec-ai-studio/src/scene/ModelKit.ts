@@ -35,6 +35,20 @@ export class ModelKit {
     });
   }
 
+  /** Prueba varias URLs en orden (p. ej. .glb y, si el hosting no sirve .glb, la versión .gltf.json). */
+  async loadFirst(urls: string[], scale = 1): Promise<void> {
+    let last: unknown = null;
+    for (const url of urls) {
+      try {
+        await this.load(url, scale);
+        return;
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
+  }
+
   private lambert(src: THREE.Material): THREE.MeshLambertMaterial {
     let m = this.materials.get(src);
     if (!m) {
