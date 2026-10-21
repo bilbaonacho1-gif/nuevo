@@ -5,14 +5,11 @@ import { ACTOR_POSES, buildPlayerAvatar } from '../entities/Actors';
 import type { Humanoid } from '../entities/Humanoid';
 import type { EntitySystem } from '../scene/EntitySystem';
 import type { Camcorder } from './Camcorder';
+import { estimateSpeech, spanishVoice } from '../audio/voice';
 import { store } from './store';
 
 const INSERT = 1.3;
 
-/** Duración estimada de una línea leída en voz alta. */
-function estimate(text: string): number {
-  return Math.max(1.6, text.split(/\s+/).length * 0.42 + 0.7);
-}
 
 /**
  * Reproduce las cintas en la propia videocámara: la grabación es la casa real
@@ -74,14 +71,7 @@ export class TapePlayer {
         self.cam.tape.glitch = v;
       },
     };
-    if (typeof speechSynthesis !== 'undefined') {
-      const pickVoice = () => {
-        const voices = speechSynthesis.getVoices();
-        this.voice = ['es-AR', 'es-US', 'es-MX', 'es-419', 'es-ES'].map((l) => voices.find((v) => v.lang === l)).find(Boolean) ?? voices.find((v) => v.lang.startsWith('es')) ?? null;
-      };
-      pickVoice();
-      speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
-    }
+    this.voice = spanishVoice();
   }
 
   setAspect(aspect: number): void {
@@ -132,7 +122,7 @@ export class TapePlayer {
     this.lineStart = this.t;
     this.lineDone = false;
     const isSound = line.text.startsWith('[');
-    this.lineDur = isSound ? 2.4 : estimate(line.say ?? line.text);
+    this.lineDur = isSound ? 2.4 : estimateSpeech(line.say ?? line.text);
     store.set({ subtitle: line.text });
     if (isSound) {
       this.audio.play(i === 0 ? 'static' : 'interference', { duration: 1.4, bus: 'tape', volume: 0.5 });
@@ -140,7 +130,8 @@ export class TapePlayer {
     }
     if (this.voiceEnabled && typeof speechSynthesis !== 'undefined') {
       const u = new SpeechSynthesisUtterance(line.say ?? line.text);
-      u.lang = this.voice?.lang ?? 'es-ES';
+      this.voice = spanishVoice() ?? this.voice;
+      u.lang = this.voice?.lang ?? 'es-AR';
       if (this.voice) u.voice = this.voice;
       u.rate = 0.95;
       u.pitch = 0.72;

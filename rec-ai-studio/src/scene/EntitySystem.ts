@@ -244,6 +244,8 @@ export class EntitySystem {
     this.entity.setPose(pose);
     this.node = node;
     if (chance(cameraOn ? 0.45 : 0.75)) this.audio.play('monsterStep', { pos: pos.clone().setY(0.2), volume: 0.9 });
+    // el Familiar arrastra cadenas
+    if (chance(0.35)) this.audio.play('chains', { pos: pos.clone().setY(0.3), duration: 0.9, volume: 0.8 });
     this.setState('MOVING');
     return true;
   }

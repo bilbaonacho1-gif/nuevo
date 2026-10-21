@@ -39,7 +39,7 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const hms = (h: number, m: number, s: number) => h * 3600 + m * 60 + s;
 
 /**
- * Las cintas del inspector Salgado. Cada una se reproduce en la propia cámara,
+ * Las cintas del inspector Rubén Salgado. Cada una se reproduce en la propia cámara,
  * renderizando la casa real desde donde fue grabada.
  */
 export const TAPES_DATA: TapeData[] = [
@@ -47,18 +47,18 @@ export const TAPES_DATA: TapeData[] = [
     id: 1,
     title: 'CINTA 01 — EL PRIMER CONTACTO',
     label: 'TAPE 01',
-    roomName: 'Sala de estar (mesa ratona)',
+    roomName: 'Living (mesa ratona)',
     date: 'OCT. 14 1998',
     clock: hms(1, 22, 4),
     nightVision: false,
     lines: [
       { text: '[Estática]' },
-      { text: 'Inspector Salgado. 14 de octubre de 1998, 01:22 AM.', say: 'Inspector Salgado. Catorce de octubre de mil novecientos noventa y ocho. Una y veintidós de la mañana.' },
-      { text: 'La policía cerró el caso Carvajal como un suicidio colectivo.' },
-      { text: 'Pero las marcas del techo no son humanas.' },
+      { text: 'Inspector Rubén Salgado. 14 de octubre del 98, 01:22.', say: 'Inspector Rubén Salgado. Catorce de octubre del noventa y ocho. Una y veintidós de la mañana.' },
+      { text: 'La fiscalía cerró la causa Carvajal como abandono de hogar. Cuatro personas, che. Nadie se va sin llevarse el auto.' },
+      { text: 'Los vecinos dicen que el abuelo trajo algo de Tucumán. Algo que vivía en la pieza del fondo.' },
       { text: 'Anoche descubrí algo con esta cámara.' },
-      { text: 'A simple vista, el pasillo está vacío. Pero a través del visor... está ahí.' },
-      { text: 'Mientras la mantengas en el visor, no se mueve.' },
+      { text: 'A simple vista, la galería está vacía. Pero por el visor... está ahí.' },
+      { text: 'Mientras lo tengas en el visor, no se mueve.' },
     ],
     shot(c, t, k) {
       c.shoot(v(0, 1.55, 2.4).lerp(v(0, 1.55, 0.6), k), v(0.05, 1.3, -17), 56 - k * 16, 1);
@@ -69,20 +69,20 @@ export const TAPES_DATA: TapeData[] = [
   },
   {
     id: 2,
-    title: 'CINTA 02 — EL ACECHO EN LA PENUMBRA',
+    title: 'CINTA 02 — EL INQUILINO',
     label: 'TAPE 02',
-    roomName: 'Estudio de Salgado (escritorio)',
+    roomName: 'Escritorio del abuelo (Salgado)',
     date: 'OCT. 14 1998',
     clock: hms(2, 47, 31),
     nightVision: true,
     lines: [
       { text: '[Respiración agitada. Pasos rápidos.]' },
-      { text: '02:47 AM. Se mueve cuando no la mirás.', say: 'Dos y cuarenta y siete. Se mueve cuando no la mirás.' },
-      { text: 'Repito: se mueve cuando apartás la vista o apagás la cámara.' },
-      { text: 'Apagué la cámara un segundo para ahorrar batería...' },
-      { text: '...y escuché la madera crujir.' },
-      { text: 'Cuando la volví a encender, estaba cuatro metros más cerca.' },
-      { text: 'Juntá todas las baterías que encuentres.' },
+      { text: '02:47. Se mueve cuando no lo mirás.', say: 'Dos y cuarenta y siete. Se mueve cuando no lo mirás.' },
+      { text: 'Apagué la cámara un segundo para ahorrar batería... y escuché las cadenas.' },
+      { text: 'Cuando la volví a prender, estaba cuatro metros más cerca.' },
+      { text: 'Me hice un mate para no dormirme. Lo calenté hace cinco minutos y el agua ya está helada.' },
+      { text: 'El abuelo le decía "el inquilino". Los peones del ingenio le decían el Familiar.' },
+      { text: 'Juntá todas las baterías que encuentres. No te hagas el valiente.' },
     ],
     shot(c, _t, k) {
       // desde el escritorio hacia la puerta del estudio
@@ -99,19 +99,19 @@ export const TAPES_DATA: TapeData[] = [
     id: 3,
     title: 'CINTA 03 — LA ÚLTIMA CINTA',
     label: 'TAPE 03',
-    roomName: 'Santuario del fondo (altar)',
+    roomName: 'Pieza del fondo (altar)',
     date: 'OCT. 14 1998',
     clock: hms(4, 15, 2),
     nightVision: true,
     lines: [
-      { text: '[Interferencia. Metal que chirría.]' },
-      { text: '04:15 AM. Está detrás de mí. Siento su aliento.', say: 'Cuatro y quince. Está detrás de mí. Siento su aliento.' },
-      { text: 'La puerta de salida está sellada por su presencia.' },
-      { text: 'Sólo con las tres cintas el sello se debilita.' },
-      { text: 'Si encontraste esta cámara... no corras.' },
-      { text: 'Nunca le des la espalda con la cámara apagada.' },
-      { text: 'Y no dejes que la batería llegue a cero.' },
-      { text: '[La grabación sigue. Alguien entra al santuario.]' },
+      { text: '[Interferencia. Cadenas que se arrastran.]' },
+      { text: '04:15. Está atrás mío. Siento el aliento en la nuca.', say: 'Cuatro y cuarto. Está atrás mío. Siento el aliento en la nuca.' },
+      { text: 'El abuelo Carvajal le pagaba uno por año. Un peón del ingenio, cada 9 de octubre.', say: 'El abuelo Carvajal le pagaba uno por año. Un peón del ingenio, cada nueve de octubre.' },
+      { text: 'Cuando el viejo se murió, nadie siguió pagando. Entonces cobró solo. Los cuatro.' },
+      { text: 'La puerta del fondo no se abre mientras él tenga las cintas. Llevátelas todas.' },
+      { text: 'Si encontraste esta cámara... no corras. No le des la espalda con la cámara apagada.' },
+      { text: 'Y no dejes que la batería llegue a cero. Por lo que más quieras.' },
+      { text: '[La grabación sigue. Alguien entra a la pieza.]' },
     ],
     shot(c, _t, k) {
       // cámara sobre el trípode del santuario

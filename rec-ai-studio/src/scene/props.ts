@@ -415,3 +415,109 @@ export function vhsRow(m: Materials, count: number, width: number, seed = 1): TH
   mesh.instanceMatrix.needsUpdate = true;
   return mesh;
 }
+
+// ------------------------------------------------------------------ objetos argentinos
+
+/** Radio portátil de los 70: caja de madera, parlante con rejilla y dial. */
+export function radio(m: Materials, dialGlow: THREE.MeshBasicMaterial): THREE.Group {
+  const g = new THREE.Group();
+  g.add(boxMesh(0.34, 0.2, 0.12, m.wood, 0, 0.1, 0));
+  g.add(boxMesh(0.15, 0.15, 0.005, m.fabricDark, -0.075, 0.1, 0.061));
+  g.add(boxMesh(0.12, 0.035, 0.005, dialGlow, 0.09, 0.14, 0.061));
+  g.add(cylMesh(0.017, 0.017, 0.02, m.metalLight, 0.06, 0.06, 0.07, 10).rotateX(Math.PI / 2));
+  g.add(cylMesh(0.017, 0.017, 0.02, m.metalLight, 0.12, 0.06, 0.07, 10).rotateX(Math.PI / 2));
+  g.add(boxMesh(0.22, 0.015, 0.015, m.metalLight, 0, 0.23, 0));
+  g.add(boxMesh(0.008, 0.035, 0.008, m.metalLight, -0.1, 0.21, 0));
+  g.add(boxMesh(0.008, 0.035, 0.008, m.metalLight, 0.1, 0.21, 0));
+  // antena
+  const ant = cylMesh(0.003, 0.003, 0.5, m.metalLight, 0.15, 0.42, -0.04, 4);
+  ant.rotation.z = -0.35;
+  g.add(ant);
+  return g;
+}
+
+/** Sifón de soda: vidrio verdoso con cabezal metálico. */
+export function sifon(m: Materials): THREE.Group {
+  const g = new THREE.Group();
+  g.add(cylMesh(0.045, 0.045, 0.26, m.glassGreen, 0, 0.13, 0, 10));
+  g.add(cylMesh(0.03, 0.04, 0.05, m.metalLight, 0, 0.285, 0, 8));
+  g.add(boxMesh(0.07, 0.015, 0.02, m.metalLight, 0.03, 0.3, 0));
+  g.add(boxMesh(0.06, 0.012, 0.012, m.metalLight, 0.06, 0.27, 0));
+  return g;
+}
+
+/** Cajón de madera con sifones. */
+export function sodaCrate(m: Materials): THREE.Group {
+  const g = new THREE.Group();
+  g.add(boxMesh(0.42, 0.02, 0.32, m.wood, 0, 0.01, 0));
+  for (const [x, z, w, d] of [
+    [0, 0.15, 0.42, 0.02],
+    [0, -0.15, 0.42, 0.02],
+    [0.2, 0, 0.02, 0.32],
+    [-0.2, 0, 0.02, 0.32],
+  ]) g.add(boxMesh(w, 0.2, d, m.wood, x, 0.1, z));
+  for (let i = 0; i < 6; i++) {
+    const s = sifon(m);
+    s.position.set(-0.13 + (i % 3) * 0.13, 0.02, -0.07 + Math.floor(i / 3) * 0.14);
+    if (i !== 4) g.add(s);
+  }
+  return g;
+}
+
+/** Balanza de almacén con plato y aguja. */
+export function balanza(m: Materials): THREE.Group {
+  const g = new THREE.Group();
+  g.add(boxMesh(0.3, 0.06, 0.24, m.enamel, 0, 0.03, 0));
+  g.add(boxMesh(0.22, 0.2, 0.06, m.enamel, 0, 0.16, -0.08));
+  g.add(cylMesh(0.08, 0.08, 0.012, m.paper, 0, 0.18, -0.045, 16).rotateX(Math.PI / 2));
+  g.add(boxMesh(0.004, 0.06, 0.004, m.redCloth, 0.01, 0.19, -0.035));
+  g.add(cylMesh(0.12, 0.1, 0.02, m.metalLight, 0, 0.075, 0.03, 16));
+  return g;
+}
+
+/** Caja registradora mecánica. */
+export function cashRegister(m: Materials): THREE.Group {
+  const g = new THREE.Group();
+  g.add(boxMesh(0.36, 0.12, 0.34, m.metal, 0, 0.06, 0));
+  g.add(boxMesh(0.3, 0.14, 0.18, m.metal, 0, 0.18, -0.06));
+  g.add(boxMesh(0.2, 0.06, 0.02, m.paper, 0, 0.27, -0.13));
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) g.add(cylMesh(0.012, 0.012, 0.02, m.enamel, -0.08 + k * 0.04, 0.13 + r * 0.02, 0.05 + r * 0.035, 6));
+  g.add(cylMesh(0.008, 0.008, 0.14, m.metalLight, 0.2, 0.17, 0, 5).rotateZ(0.5));
+  return g;
+}
+
+/** Maceta con ruda (contra la mala onda, se pone en la entrada). */
+export function ruda(m: Materials): THREE.Group {
+  const g = new THREE.Group();
+  g.add(cylMesh(0.13, 0.1, 0.24, m.terracotta, 0, 0.12, 0, 10));
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07 + (i % 3) * 0.02, 0), m.plant);
+    leaf.position.set(Math.cos(a) * 0.06, 0.3 + (i % 4) * 0.05, Math.sin(a) * 0.06);
+    leaf.scale.set(1, 1.4, 1);
+    g.add(leaf);
+  }
+  return g;
+}
+
+/** Cintitas rojas colgando de un dintel (contra la envidia). Ancho en X. */
+export function redRibbons(m: Materials, width: number, count: number, seed = 1): THREE.Group {
+  const g = new THREE.Group();
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < count; i++) {
+    const len = 0.25 + rnd() * 0.5;
+    const r = boxMesh(0.018, len, 0.004, m.redCloth, -width / 2 + rnd() * width, -len / 2, (rnd() - 0.5) * 0.04);
+    r.rotation.z = (rnd() - 0.5) * 0.15;
+    g.add(r);
+  }
+  return g;
+}
+
+/** Tubo fluorescente con su chapa. */
+export function fluorescent(m: Materials, glow: THREE.MeshBasicMaterial, len = 1.2): THREE.Group {
+  const g = new THREE.Group();
+  g.add(boxMesh(len + 0.06, 0.04, 0.12, m.enamel, 0, -0.02, 0));
+  g.add(cylMesh(0.016, 0.016, len, glow, 0, -0.06, 0, 6).rotateZ(Math.PI / 2));
+  return g;
+}

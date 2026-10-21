@@ -5,7 +5,12 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 type Step = 'lines' | 'logo' | 'phones' | 'activate' | 'done';
 
-const LINES = ['LA FAMILIA CARVAJAL DESAPARECIÓ EL 9 DE OCTUBRE.', 'EL INSPECTOR SALGADO ENTRÓ A BUSCARLOS.', 'SÓLO ENCONTRARON SU CÁMARA.'];
+const LINES = [
+  'BANFIELD, PROVINCIA DE BUENOS AIRES. OCTUBRE DE 1998.',
+  'LA FAMILIA CARVAJAL, LA DEL ALMACÉN, DESAPARECIÓ EL 9 DE OCTUBRE.',
+  'EL INSPECTOR SALGADO ENTRÓ A BUSCARLOS.',
+  'SÓLO ENCONTRARON SU CÁMARA.',
+];
 
 /**
  * Pantalla negra, texto, logo REC y los dos botones que desbloquean audio (INICIAR)
@@ -70,11 +75,11 @@ export function IntroScreen({ engine, onDone }: { engine: Engine; onDone: () => 
           </button>
         </>
       )}
-      {step === 'phones' && <div className="intro-line on">Use headphones.</div>}
+      {step === 'phones' && <div className="intro-line on">Ponete auriculares.</div>}
       {step === 'activate' && (
         <>
-          <div className="intro-line on">Move your device to look around.</div>
-          <div className="intro-line small on">En computadora: mouse para mirar · WASD para caminar · click para interactuar.</div>
+          <div className="intro-line on">Mové el celular para mirar alrededor.</div>
+          <div className="intro-line small on">En la compu: mouse para mirar · WASD para caminar · clic para interactuar.</div>
           <button type="button" className="btn-screen on" disabled={busy} onClick={activate}>
             ACTIVAR CÁMARA
           </button>

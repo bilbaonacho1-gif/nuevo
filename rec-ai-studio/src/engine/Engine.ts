@@ -1,19 +1,21 @@
 import * as THREE from 'three';
-import { familyPhoto } from '../assets/images';
+import { almanac, familyPhoto } from '../assets/images';
 import { AudioSystem, LoopHandle } from '../audio/AudioSystem';
 import { Scheduler } from '../core/Scheduler';
 import { clamp } from '../core/math';
 import { GyroscopeController } from '../controllers/GyroscopeController';
 import { LookController } from '../controllers/LookController';
 import { PlayerController } from '../controllers/PlayerController';
-import { DOCUMENTS } from '../data/documents';
+import { DOCUMENTS, DocId } from '../data/documents';
 import { TAPES_DATA } from '../data/tapesData';
 import { PostFX } from '../effects/PostFX';
 import { EntitySystem } from '../scene/EntitySystem';
 import { HouseBuilder, SPAWN } from '../scene/HouseBuilder';
+import { ModelKit } from '../scene/ModelKit';
 import { Director } from '../story/Director';
 import type { InteractiveItem, Phase } from '../types';
 import { Camcorder } from './Camcorder';
+import { Radio } from './Radio';
 import { TapePlayer } from './TapePlayer';
 import { store } from './store';
 
@@ -48,6 +50,7 @@ export class Engine {
   readonly camcorder: Camcorder;
   readonly tapes: TapePlayer;
   readonly director: Director;
+  readonly radio: Radio;
   readonly scheduler = new Scheduler();
   phase: Phase = 'intro';
   time = 0;
@@ -88,6 +91,8 @@ export class Engine {
     this.entity = new EntitySystem(this.scene, this.house, this.audio);
     this.tapes = new TapePlayer(this.scene, this.entity, this.audio, this.camcorder);
     this.director = new Director(this);
+    this.radio = new Radio(this.audio, this.house.refs.radio.getWorldPosition(new THREE.Vector3()));
+    void this.loadModels();
 
     this.camcorder.onThreshold = (th) => {
       this.audio.play('batteryLow', { bus: 'ui' });
@@ -100,7 +105,11 @@ export class Engine {
       this.audio.play('swell', { duration: 6, volume: 0.6 });
       this.director.setTension(0.3);
     };
-    this.player.onStep = () => this.audio.play(this.house.roomAt(this.player.position) === 'shrine' ? 'footConcrete' : 'footWood', { volume: 0.5 });
+    // baldosas y cemento suenan distinto que el parquet del living y el escritorio
+    this.player.onStep = () => {
+      const room = this.house.roomAt(this.player.position);
+      this.audio.play(room === 'living' || room === 'study' ? 'footWood' : 'footConcrete', { volume: 0.5 });
+    };
 
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('resize', () => this.resize());
@@ -116,6 +125,21 @@ export class Engine {
   }
 
   // ------------------------------------------------------------------ arranque
+  /** Modelos GLB (mate, termo, mercadería). Si no cargan, la casa se juega igual. */
+  private async loadModels(): Promise<void> {
+    const kit = new ModelKit();
+    const base = import.meta.env.BASE_URL;
+    const results = await Promise.allSettled([kit.load(`${base}models/desayuno.glb`, 0.085), kit.load(`${base}models/almacen.glb`)]);
+    for (const r of results) if (r.status === 'rejected') console.warn('Modelo no disponible:', r.reason);
+    this.house.furnish(kit);
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera);
+    } catch {
+      /* se compila al primer cuadro */
+    }
+    store.set({ modelsReady: true });
+  }
+
   /** Primer gesto: desbloquear audio (iOS lo exige dentro del click). */
   async unlockAudio(): Promise<void> {
     await this.audio.unlock();
@@ -144,7 +168,7 @@ export class Engine {
     this.last = performance.now();
     const clockPos = this.house.refs.clock?.getWorldPosition(new THREE.Vector3());
     if (clockPos) this.clockLoop = this.audio.loop('clockTick', { pos: clockPos, volume: 0.8 });
-    for (const id of ['hallSconce', 'hallLamp2']) {
+    for (const id of ['hallSconce', 'hallLamp2', 'storeTube']) {
       const f = this.house.fixture(id);
       if (f) this.audio.loop('buzz', { pos: f.position, volume: 0.5 });
     }
@@ -220,6 +244,7 @@ export class Engine {
     this.prevPhase = this.phase;
     this.phase = 'paused';
     this.look.exitLock();
+    this.radio.stop();
     if (typeof speechSynthesis !== 'undefined') speechSynthesis.pause();
     void this.audio.suspend();
     store.set({ phase: 'paused' });
@@ -301,6 +326,7 @@ export class Engine {
       void this.audio.resume();
     }
     if (this.phase !== 'playing') return;
+    this.radio.stop();
     this.phase = 'tape';
     this.look.exitLock();
     if (!this.camcorder.on) this.camcorder.powerOn(true);
@@ -399,6 +425,7 @@ export class Engine {
   private labelFor(item: InteractiveItem): string {
     const s = store.get();
     if (item.kind === 'door' && item.id === 'door-study') return this.house.doors.study.open ? 'CERRAR PUERTA' : 'ABRIR PUERTA';
+    if (item.kind === 'radio') return this.radio.on ? 'APAGAR LA RADIO' : 'PRENDER LA RADIO';
     if (item.kind === 'exit') {
       const n = s.tapesFound.filter(Boolean).length;
       return n >= 3 ? 'ABRIR LA PUERTA' : `PUERTA SELLADA · ${n}/3 CINTAS`;
@@ -420,7 +447,7 @@ export class Engine {
         this.audio.play('pickup');
         const found = [...s.tapesFound];
         found[i] = true;
-        store.set({ tapesFound: found, promptTape: i, objective: found.every(Boolean) ? 'Salir por la puerta del santuario.' : `Encontrar las cintas (${found.filter(Boolean).length}/3).` });
+        store.set({ tapesFound: found, promptTape: i, objective: found.every(Boolean) ? 'Salir por la puerta de la pieza del fondo.' : `Encontrar las cintas (${found.filter(Boolean).length}/3).` });
         store.toast(TAPES_DATA[i].label);
         this.entity.setAggressionFromTapes(found.filter(Boolean).length);
         this.director.setTension(0.2 + found.filter(Boolean).length * 0.25);
@@ -439,9 +466,11 @@ export class Engine {
         store.message(s.touch ? 'Tocá BAT + para cambiar la batería cuando la necesites.' : '[B] para cambiar la batería cuando la necesites.');
         break;
       case 'note':
-        if (item.id === 'note-report') this.showDoc({ text: DOCUMENTS.report });
-        else if (item.id === 'clipping') this.showDoc({ text: DOCUMENTS.clipping });
-        else this.showDoc({ text: DOCUMENTS.board });
+        this.showDoc({ text: DOCUMENTS[(item.doc ?? 'board') as DocId], image: item.doc === 'almanac' ? almanac().canvas.toDataURL('image/jpeg', 0.9) : undefined });
+        if (item.doc === 'letter') this.director.setTension(0.25);
+        break;
+      case 'radio':
+        this.radio.toggle(this.director.introDone, () => this.director.radioScare());
         break;
       case 'photo': {
         const fig = this.director.introDone && this.camcorder.on;
@@ -451,7 +480,7 @@ export class Engine {
       case 'door':
         if (item.id === 'front') {
           this.audio.play('doorLocked', { pos: item.position });
-          store.message('La puerta de entrada no abre. Nadie la cerró con llave.');
+          store.message('La puerta de calle no abre. Y nadie le echó llave.');
         } else {
           const d = this.house.doors.study;
           d.setOpen(!d.open, false, 1.8);
@@ -462,7 +491,7 @@ export class Engine {
         if (s.tapesFound.every(Boolean)) void this.ending();
         else {
           this.audio.play('doorLocked', { pos: item.position });
-          store.message('Sellada. Salgado escribió: "sólo con las tres cintas el sello se debilita".');
+          store.message('Trabada. Salgado escribió: "con las tres cintas afuera, la puerta cede".');
         }
         break;
       default:
@@ -513,6 +542,7 @@ export class Engine {
 
   private async onCaught(): Promise<void> {
     this.phase = 'caught';
+    this.radio.stop();
     this.look.exitLock();
     this.player.enabled = false;
     if (!this.camcorder.on) this.camcorder.powerOn(true);
@@ -536,6 +566,7 @@ export class Engine {
   /** Final: la puerta se abre... y la casa no te deja ir. */
   private async ending(): Promise<void> {
     this.phase = 'ending';
+    this.radio.stop();
     store.set({ phase: 'ending', prompt: null });
     this.look.exitLock();
     this.player.enabled = false;

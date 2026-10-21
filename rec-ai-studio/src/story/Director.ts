@@ -77,6 +77,17 @@ export class Director {
     this.g.entity.startStalking(cooldown);
   }
 
+  /** La radio susurra "no te des vuelta": cadenas y respiración justo atrás. */
+  radioScare(): void {
+    const g = this.g;
+    this.lastMajor = g.time;
+    this.setTension(0.55);
+    g.camcorder.burst(0.6, 1.2, g.time);
+    g.look.shake(0.7);
+    g.audio.play('chains', { pos: this.behind(1.6).setY(0.3), duration: 1.6, volume: 1.3 });
+    g.audio.play('monsterBreath', { pos: this.behind(0.9).setY(1.6), delay: 1.4, volume: 0.9 });
+  }
+
   update(dt: number): void {
     const g = this.g;
     const cam = g.camcorder;
@@ -85,7 +96,7 @@ export class Director {
     if (this.evalTimer <= 0) {
       this.evalTimer = 0.2;
 
-      this.once('opening', g.time > 1.5, () => store.message('Casa Carvajal. 14 de octubre de 1998. El inspector Salgado nunca volvió.'));
+      this.once('opening', g.time > 1.5, () => store.message('Casa Carvajal, Banfield. 14 de octubre de 1998. El inspector Salgado nunca volvió.'));
       this.once('recHint', g.time > 8 && !cam.on && cam.recSeconds === 0, () =>
         store.message(
           store.get().touch
@@ -113,8 +124,9 @@ export class Director {
       this.once('allTapes', store.get().tapesFound.every(Boolean), () => {
         g.house.lights.flickerAll(g.time, 1.2);
         g.audio.play('thud', { pos: new THREE.Vector3(0, 1.2, -25), volume: 1.4 });
-        store.set({ objective: 'Salir por la puerta del santuario.' });
-        store.message('Algo cedió en la puerta del santuario.');
+        store.set({ objective: 'Salir por la puerta de la pieza del fondo.' });
+        store.message('Algo cedió en la puerta de la pieza del fondo. Se escuchan cadenas.');
+        g.audio.play('chains', { pos: new THREE.Vector3(0, 0.3, -23), duration: 2.4, volume: 1.4 });
         this.setTension(0.95);
       });
 
@@ -155,6 +167,38 @@ export class Director {
       return g.player.position.clone().add(new THREE.Vector3(Math.cos(a) * rand(5, 9), -0.8, Math.sin(a) * rand(5, 9)));
     };
     const add = (a: Ambient) => this.ambient.push(a);
+    // el barrio, de madrugada
+    add({ id: 'dogs', weight: 1.6, cooldown: 70, run: () => g.audio.play('dogBark', { pos: far().setY(1), volume: 0.5, rate: rand(0.85, 1.15) }) });
+    add({
+      id: 'dogsStop',
+      weight: 1,
+      cooldown: 160,
+      when: () => this.tension > 0.35,
+      run: () => {
+        // ladran todos juntos... y de golpe se callan
+        for (let i = 0; i < 3; i++) g.audio.play('dogBark', { pos: far().setY(1), delay: i * 0.5, volume: 0.6, rate: rand(0.8, 1.2) });
+        g.scheduler.after(3.2, () => g.audio.play('chains', { pos: far().setY(0.3), duration: 1.4, volume: 0.6 }));
+      },
+    });
+    add({ id: 'bus', weight: 0.8, cooldown: 140, when: () => this.tension < 0.7, run: () => g.audio.play('trafficPass', { pos: new THREE.Vector3(-4.5, 1, 9), duration: rand(6, 9), volume: 0.8 }) });
+    add({
+      id: 'shutter',
+      weight: 1.1,
+      cooldown: 110,
+      when: () => this.tension > 0.3,
+      run: () => {
+        const pos = new THREE.Vector3(-4.5, 1.2, 3.2);
+        g.audio.play('shutterBang', { pos, volume: 1.2 });
+        g.audio.play('shutterBang', { pos, delay: rand(0.9, 1.4), volume: 0.9 });
+      },
+    });
+    add({
+      id: 'chainsFar',
+      weight: 1.3,
+      cooldown: 75,
+      when: () => this.tension > 0.3 && !g.entity.present,
+      run: () => g.audio.play('chains', { pos: far().setY(0.3), duration: rand(1.2, 2.2), volume: 0.8 }),
+    });
     add({ id: 'creak', weight: 3, cooldown: 20, run: () => g.audio.play('creak', { pos: far(), volume: 1.1, duration: rand(0.8, 1.6) }) });
     add({ id: 'thud', weight: 1.2, cooldown: 90, when: () => this.tension > 0.25, run: () => g.audio.play('thud', { pos: far(), volume: 0.9 }) });
     add({

@@ -929,3 +929,15 @@ canvas.game-canvas {
     top: calc(10px + 4.8em);
   }
 }
+
+.credits {
+  position: relative;
+  max-width: 520px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: rgba(220, 220, 210, 0.45);
+}

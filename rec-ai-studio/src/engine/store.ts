@@ -26,6 +26,9 @@ export interface UIState {
   toast: string | null;
   toastKey: number;
   subtitle: string | null;
+  /** La radio del almacén está sonando (muestra subtítulos fuera de las cintas). */
+  radio: boolean;
+  modelsReady: boolean;
   recSeconds: number;
   clock: number;
   zoom: number;
@@ -98,6 +101,8 @@ export const store = new Store({
   toast: null,
   toastKey: 0,
   subtitle: null,
+  radio: false,
+  modelsReady: false,
   recSeconds: 0,
   clock: 23 * 3600 + 47 * 60 + 10,
   zoom: 1,

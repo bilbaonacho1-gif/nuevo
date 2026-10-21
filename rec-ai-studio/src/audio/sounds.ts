@@ -453,6 +453,71 @@ const whoosh: Recipe = (s, out, t0) => {
   return 0.9;
 };
 
+/** Cadenas que se arrastran: eslabones metálicos inarmónicos, golpecitos al azar. */
+const chains: Recipe = (s, out, t0, o) => {
+  const dur = o.duration ?? rand(0.9, 1.8);
+  const links = Math.round(dur * rand(9, 14));
+  for (let i = 0; i < links; i++) {
+    const t = t0 + (i / links) * dur + rand(0, 0.05);
+    const base = rand(1800, 3400);
+    for (const k of [1, 2.76, 5.4]) tone(s, out, t, 'sine', base * k, base * k * 0.98, 0.05 / k, rand(0.05, 0.14));
+    burst(s, out, t, s.white, 'bandpass', rand(2500, 5000), 3, 0.12, 0.03);
+  }
+  // arrastre sobre el piso
+  const src = noiseSrc(s, s.pink, t0, dur);
+  chain(src, filt(s, 'bandpass', 900, 0.7), envGain(s, t0, 0.1, 0.05, dur * 0.8, dur * 0.1), out);
+  return dur;
+};
+
+/** Perro ladrando a lo lejos (dos o tres ladridos). */
+const dogBark: Recipe = (s, out, t0, o) => {
+  const n = Math.round(rand(2, 4));
+  const lp = filt(s, 'lowpass', 1400, 0.7);
+  lp.connect(out);
+  let t = t0;
+  for (let i = 0; i < n; i++) {
+    const f = rand(380, 520) * (o.rate ?? 1);
+    const ob = osc(s, 'sawtooth', f, t, 0.16);
+    ob.frequency.setValueAtTime(f * 1.25, t);
+    ob.frequency.exponentialRampToValueAtTime(f * 0.7, t + 0.14);
+    chain(ob, filt(s, 'bandpass', 900, 1.4), envGain(s, t, 0.01, 0.28, 0.14), lp);
+    burst(s, lp, t, s.white, 'bandpass', 1500, 1, 0.12, 0.1);
+    t += rand(0.25, 0.45);
+  }
+  return t - t0 + 0.2;
+};
+
+/** Colectivo que pasa por la avenida: motor grave que sube y se aleja. */
+const trafficPass: Recipe = (s, out, t0, o) => {
+  const dur = o.duration ?? 7;
+  const g = s.ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(0.5, t0 + dur * 0.45);
+  g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+  g.connect(out);
+  const lp = filt(s, 'lowpass', 220, 0.8);
+  lp.frequency.setValueAtTime(140, t0);
+  lp.frequency.linearRampToValueAtTime(420, t0 + dur * 0.45);
+  lp.frequency.linearRampToValueAtTime(120, t0 + dur);
+  lp.connect(g);
+  noiseSrc(s, s.brown, t0, dur).connect(lp);
+  const eng = osc(s, 'sawtooth', 48, t0, dur);
+  eng.frequency.linearRampToValueAtTime(62, t0 + dur * 0.45);
+  eng.frequency.linearRampToValueAtTime(44, t0 + dur);
+  const eg = s.ctx.createGain();
+  eg.gain.value = 0.25;
+  eng.connect(eg).connect(lp);
+  return dur;
+};
+
+/** Golpe contra la persiana metálica: chapa que vibra. */
+const shutterBang: Recipe = (s, out, t0) => {
+  burst(s, out, t0, s.brown, 'lowpass', 300, 0.8, 1.2, 0.5);
+  burst(s, out, t0, s.white, 'bandpass', 1200, 0.6, 0.5, 0.35);
+  for (const f of [173, 241, 389, 612, 877]) tone(s, out, t0, 'triangle', f, f * 0.97, 0.06, rand(0.8, 1.4));
+  return 1.5;
+};
+
 export const SOUNDS = {
   creak,
   knock,
@@ -490,6 +555,10 @@ export const SOUNDS = {
   tvOn,
   uiClick,
   whoosh,
+  chains,
+  dogBark,
+  trafficPass,
+  shutterBang,
 } satisfies Record<string, Recipe>;
 
 export type SoundName = keyof typeof SOUNDS;

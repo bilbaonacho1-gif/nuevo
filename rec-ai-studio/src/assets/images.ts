@@ -362,3 +362,95 @@ export function blankPhoto(): Canvas2D {
   return c;
 }
 
+
+/** Almanaque de la carnicería del barrio, octubre de 1998: los días 9 marcados en rojo, año tras año. */
+export function almanac(): Canvas2D {
+  const c = makeCanvas(256, 384, 1998);
+  const { ctx, w } = c;
+  ctx.fillStyle = '#e2dac4';
+  ctx.fillRect(0, 0, w, 384);
+  // lámina: paisaje de sierras gastado
+  const g = ctx.createLinearGradient(0, 0, 0, 150);
+  g.addColorStop(0, '#7a9ab0');
+  g.addColorStop(1, '#c8b48a');
+  ctx.fillStyle = g;
+  ctx.fillRect(12, 12, w - 24, 140);
+  ctx.fillStyle = '#5a6a3a';
+  ctx.beginPath();
+  ctx.moveTo(12, 152);
+  ctx.lineTo(70, 92);
+  ctx.lineTo(120, 130);
+  ctx.lineTo(180, 80);
+  ctx.lineTo(w - 12, 140);
+  ctx.lineTo(w - 12, 152);
+  ctx.fill();
+  ctx.fillStyle = '#8a1a14';
+  ctx.font = 'bold 15px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('CARNICERÍA "DON TITO"', w / 2, 174);
+  ctx.font = '10px Georgia, serif';
+  ctx.fillStyle = '#3a2a1a';
+  ctx.fillText('Atención esmerada · Envíos a domicilio', w / 2, 188);
+  ctx.font = 'bold 18px Georgia, serif';
+  ctx.fillText('OCTUBRE 1998', w / 2, 214);
+  const days = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  ctx.font = 'bold 11px monospace';
+  days.forEach((d, i) => ctx.fillText(d, 28 + i * 33, 234));
+  ctx.font = '13px monospace';
+  // octubre de 1998 empezó un jueves
+  for (let day = 1; day <= 31; day++) {
+    const idx = day + 3;
+    const col = idx % 7;
+    const row = Math.floor(idx / 7);
+    const x = 28 + col * 33;
+    const y = 254 + row * 24;
+    ctx.fillStyle = col === 0 ? '#8a1a14' : '#2a2018';
+    ctx.fillText(String(day), x, y);
+    if (day === 9) {
+      ctx.strokeStyle = '#b01010';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(x, y - 4, 14, 11, 0.1, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.textAlign = 'left';
+  handwriting(c, 'cobra', 150, 296, 15, '#b01010', { jitter: 0.2 });
+  blotches(c, 8, '#7a5a2a', 10, 40, 0.3);
+  grain(c, 0.2);
+  return c;
+}
+
+/** Cartel pintado a mano del almacén. */
+export function storeSign(title: string, sub: string): Canvas2D {
+  const c = makeCanvas(512, 128, 77);
+  const { ctx, w, h } = c;
+  ctx.fillStyle = '#1e3a2a';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#c8a050';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, w - 16, h - 16);
+  ctx.fillStyle = '#e8d8a8';
+  ctx.font = 'bold 46px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, w / 2, 66);
+  ctx.font = 'italic 20px Georgia, serif';
+  ctx.fillStyle = '#c8a050';
+  ctx.fillText(sub, w / 2, 100);
+  blotches(c, 14, '#0a140e', 10, 60, 0.4);
+  cracks(c, 6, '#0a0a08', 0.5);
+  grain(c, 0.25);
+  return c;
+}
+
+/** Cartón escrito con fibrón. */
+export function cardboardSign(text: string, seed = 9): Canvas2D {
+  const c = makeCanvas(256, 160, seed);
+  const { ctx, w } = c;
+  ctx.fillStyle = '#b08a5a';
+  ctx.fillRect(0, 0, w, 160);
+  blotches(c, 10, '#7a5a30', 10, 50, 0.3);
+  handwriting(c, text, w / 2, 58, 30, '#141414', { align: 'center', maxWidth: w - 20, lineHeight: 40, jitter: 0.12, font: '"Marker Felt", "Comic Sans MS", sans-serif' });
+  grain(c, 0.2);
+  return c;
+}

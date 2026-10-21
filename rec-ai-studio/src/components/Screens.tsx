@@ -23,10 +23,19 @@ function useReveal(count: number, delays: number[]): number {
   return n;
 }
 
+/** Créditos de los modelos 3D (CC BY 4.0). */
+export function Credits() {
+  return (
+    <div className="credits">
+      Modelos 3D (CC BY 4.0): «Breakfast (Argentina edition)» de Drawnah · «Food Collection - Game Ready» de Melon Polygons — Sketchfab.
+    </div>
+  );
+}
+
 const GAMEOVER_DELAYS = [1400, 1200, 600];
 
 export function GameOverScreen({ engine }: { engine: Engine }) {
-  const lines = ['SEÑAL PERDIDA', 'La cinta termina acá.', '"Mientras la mantengas en el visor, no se mueve."'];
+  const lines = ['SEÑAL PERDIDA', 'El Familiar cobró uno más.', '"Mientras lo tengas en el visor, no se mueve."'];
   const n = useReveal(lines.length, GAMEOVER_DELAYS);
   return (
     <div className="screen">
@@ -47,7 +56,7 @@ export function GameOverScreen({ engine }: { engine: Engine }) {
   );
 }
 
-const END_DELAYS = [3200, 2600, 2800, 2400, 2800, 1200];
+const END_DELAYS = [3200, 2600, 2800, 2400, 2800, 3000, 1200];
 
 export function EndScreen() {
   const ui = useUI();
@@ -56,9 +65,10 @@ export function EndScreen() {
   const lines = [
     { t: 'FIN', c: 'big' },
     { t: 'El inspector Salgado nunca salió de la casa Carvajal.', c: '' },
-    { t: 'Su cámara apareció en el pasillo, encendida.', c: '' },
+    { t: 'Su cámara apareció en la galería, prendida.', c: '' },
     { t: 'Tenía una cuarta cinta adentro.', c: '' },
     { t: `CINTA 04 — duración ${dur}`, c: '' },
+    { t: 'En el barrio dicen que la pieza del fondo sigue alquilada.', c: '' },
     { t: 'REC ●', c: 'red' },
   ];
   const n = useReveal(lines.length, END_DELAYS);
@@ -73,9 +83,12 @@ export function EndScreen() {
         ))}
       </div>
       {n >= lines.length && (
-        <button type="button" className="btn-screen on" onClick={() => location.reload()}>
-          [ VOLVER A EMPEZAR ]
-        </button>
+        <>
+          <button type="button" className="btn-screen on" onClick={() => location.reload()}>
+            [ VOLVER A EMPEZAR ]
+          </button>
+          <Credits />
+        </>
       )}
     </div>
   );

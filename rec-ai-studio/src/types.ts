@@ -10,7 +10,7 @@ export interface Box2 {
   enabled?: () => boolean;
 }
 
-export type ItemKind = 'tape' | 'battery' | 'note' | 'photo' | 'door' | 'exit' | 'switch';
+export type ItemKind = 'tape' | 'battery' | 'note' | 'photo' | 'door' | 'exit' | 'switch' | 'radio';
 
 export interface InteractiveItem {
   id: string;
@@ -23,6 +23,8 @@ export interface InteractiveItem {
   object?: THREE.Object3D;
   collected: boolean;
   tapeIndex?: number;
+  /** Texto que se abre al interactuar (clave de DOCUMENTS). */
+  doc?: string;
   /** Distancia máxima de interacción. */
   reach?: number;
 }

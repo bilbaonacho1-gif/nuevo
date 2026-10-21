@@ -106,9 +106,9 @@ export function CamcorderHUD({ engine }: { engine: Engine }) {
         {!ui.touch && <span className="key">[E]</span>}
         {ui.prompt}
       </div>
-      <div className={`subs ${playing && ui.subtitle ? 'on' : ''}`}>{ui.subtitle}</div>
+      <div className={`subs ${(playing || ui.radio) && ui.subtitle ? 'on' : ''}`}>{ui.subtitle}</div>
       <div className={`toast ${toastOn ? 'on' : ''}`}>{ui.toast}</div>
-      <div className={`message ${msgOn && !playing ? 'on' : ''}`}>{ui.message}</div>
+      <div className={`message ${msgOn && !playing && !ui.radio ? 'on' : ''}`}>{ui.message}</div>
       <div className={`gyro-status ${gyroOn ? 'on' : ''}`}>{ui.gyro === 'active' ? 'GYRO: ACTIVE' : 'GYRO: FALLBACK'}</div>
 
       <div className="controls">

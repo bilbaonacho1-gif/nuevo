@@ -1,5 +1,6 @@
 import { TAPES_DATA } from '../data/tapesData';
 import type { Engine } from '../engine/Engine';
+import { Credits } from './Screens';
 import { useUI } from '../engine/store';
 
 /** Pausa + inventario mínimo (cámara, baterías, cintas) + ajustes. */
@@ -77,6 +78,7 @@ export function PauseMenu({ engine }: { engine: Engine }) {
           REINICIAR
         </button>
       </div>
+      <Credits />
     </div>
   );
 }

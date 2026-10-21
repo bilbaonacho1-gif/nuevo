@@ -152,6 +152,93 @@ function tiles(seed: number): Canvas2D {
   return c;
 }
 
+/** Baldosas calcáreas de casa chorizo: cada baldosa tiene cuartos de círculo que arman rosetones con las vecinas. */
+function calcareas(seed: number): Canvas2D {
+  const c = makeCanvas(512, 512, seed);
+  const { ctx, w, rnd } = c;
+  const n = 4;
+  const s = w / n;
+  const ochre = '#9a6a34';
+  const bordo = '#6a2a24';
+  const gris = '#4c5458';
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const x0 = x * s;
+      const y0 = y * s;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, y0, s, s);
+      ctx.clip();
+      ctx.fillStyle = '#c9bc9c';
+      ctx.fillRect(x0, y0, s, s);
+      // cuartos de círculo en las esquinas (forman un círculo con las 4 baldosas vecinas)
+      for (const [cx, cy] of [[x0, y0], [x0 + s, y0], [x0, y0 + s], [x0 + s, y0 + s]]) {
+        ctx.fillStyle = bordo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ochre;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#c9bc9c';
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // flor central de cuatro pétalos
+      const mx = x0 + s / 2;
+      const my = y0 + s / 2;
+      ctx.fillStyle = gris;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.ellipse(mx + Math.cos((i * Math.PI) / 2) * s * 0.13, my + Math.sin((i * Math.PI) / 2) * s * 0.13, s * 0.11, s * 0.05, (i * Math.PI) / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = bordo;
+      ctx.beginPath();
+      ctx.arc(mx, my, s * 0.045, 0, Math.PI * 2);
+      ctx.fill();
+      // desgaste por baldosa
+      ctx.fillStyle = withAlpha('#2a2016', 0.08 + rnd() * 0.12);
+      ctx.fillRect(x0, y0, s, s);
+      ctx.restore();
+    }
+  }
+  ctx.strokeStyle = '#2a2218';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= n; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * s, 0);
+    ctx.lineTo(i * s, w);
+    ctx.moveTo(0, i * s);
+    ctx.lineTo(w, i * s);
+    ctx.stroke();
+  }
+  blotches(c, 30, '#2a2214', 20, 110, 0.3);
+  cracks(c, 8, '#14100a', 0.45);
+  grain(c, 0.22);
+  return c;
+}
+
+/** Persiana metálica del almacén vista desde adentro: chapa ondulada, óxido. */
+function persiana(seed: number): Canvas2D {
+  const c = makeCanvas(256, 512, seed);
+  const { ctx, w, h } = c;
+  for (let y = 0; y < h; y += 16) {
+    const g = ctx.createLinearGradient(0, y, 0, y + 16);
+    g.addColorStop(0, '#6a6c68');
+    g.addColorStop(0.5, '#9a9c96');
+    g.addColorStop(1, '#3a3c3a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y, w, 16);
+  }
+  blotches(c, 40, '#5a2e14', 6, 50, 0.4);
+  drips(c, 20, '#4a2410', 0.45);
+  grain(c, 0.25);
+  return c;
+}
+
 function paint(seed: number, base: string, stain: string): Canvas2D {
   const c = makeCanvas(512, 512, seed);
   const { ctx, w, h, rnd } = c;
@@ -381,6 +468,8 @@ export interface TextureSet {
   window: THREE.Texture;
   tvOff: THREE.Texture;
   vhsSpine: THREE.Texture;
+  calcareas: THREE.Texture;
+  persiana: THREE.Texture;
 }
 
 let cache: TextureSet | null = null;
@@ -405,6 +494,8 @@ export function getTextures(): TextureSet {
     window: toTexture(nightWindow(113), { repeat: false }),
     tvOff: toTexture(tvOff(127), { repeat: false }),
     vhsSpine: toTexture(vhsSpine(131), { repeat: false }),
+    calcareas: toTexture(calcareas(137)),
+    persiana: toTexture(persiana(139)),
   };
   return cache;
 }
